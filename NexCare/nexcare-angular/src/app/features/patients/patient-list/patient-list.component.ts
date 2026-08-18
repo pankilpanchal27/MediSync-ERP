@@ -168,7 +168,7 @@ export class PatientListComponent implements OnInit {
   onPage(e: PageEvent) { this.page = e.pageIndex + 1; this.pageSize = e.pageSize; this.load(); }
 
   openForm(patient?: any) {
-    const ref = this.dialog.open(PatientFormDialogComponent, { width: '720px', maxHeight: '90vh', data: patient });
+    const ref = this.dialog.open(PatientFormDialogComponent, { width: '90%', maxWidth: '720px', maxHeight: '90vh', data: patient });
     ref.afterClosed().subscribe(result => { if (result) this.load(); });
   }
 

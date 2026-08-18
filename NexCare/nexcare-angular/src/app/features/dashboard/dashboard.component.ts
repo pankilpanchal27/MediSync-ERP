@@ -40,7 +40,7 @@ import { NexCareApiService } from '../../core/services/nexcare-api.service';
         </div>
 
         <!-- Charts Row -->
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px">
+        <div class="grid-2-1" style="margin-bottom:20px">
           <!-- Revenue Chart -->
           <div class="chart-card">
             <div class="chart-card__title">💰 Monthly Revenue (Last 6 Months)</div>
@@ -69,7 +69,7 @@ import { NexCareApiService } from '../../core/services/nexcare-api.service';
         </div>
 
         <!-- Bottom Row -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="grid-1-1">
           <!-- Top Doctors -->
           <div class="card">
             <div style="font-size:14px;font-weight:600;margin-bottom:16px">🏆 Top Doctors by Appointments</div>

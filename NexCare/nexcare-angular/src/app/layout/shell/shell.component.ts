@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,14 +20,23 @@ interface NavItem {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, MatIconModule, MatMenuModule, MatButtonModule, MatTooltipModule],
   template: `
     <div class="layout">
+      <!-- Mobile Sidebar Backdrop -->
+      @if (sidebarOpen()) {
+        <div class="sidebar-backdrop" (click)="sidebarOpen.set(false)"></div>
+      }
+
       <!-- Sidebar -->
-      <aside class="layout__sidebar">
+      <aside class="layout__sidebar" [class.layout__sidebar--open]="sidebarOpen()">
         <div class="sidebar__logo">
           <div class="sidebar__logo-icon">💊</div>
           <div class="sidebar__logo-text">
             <div class="name">MediSync</div>
             <div class="module">NexCare HMS</div>
           </div>
+          <!-- Close button inside sidebar on mobile -->
+          <button class="btn-close-sidebar" (click)="sidebarOpen.set(false)">
+            <mat-icon>close</mat-icon>
+          </button>
         </div>
 
         <nav class="sidebar__nav">
@@ -35,7 +44,8 @@ interface NavItem {
           @for (item of mainNav; track item.route) {
             <a class="sidebar__item"
                [routerLink]="item.route"
-               routerLinkActive="sidebar__item--active">
+               routerLinkActive="sidebar__item--active"
+               (click)="sidebarOpen.set(false)">
               <mat-icon>{{ item.icon }}</mat-icon>
               {{ item.label }}
             </a>
@@ -45,7 +55,8 @@ interface NavItem {
           @for (item of clinicalNav; track item.route) {
             <a class="sidebar__item"
                [routerLink]="item.route"
-               routerLinkActive="sidebar__item--active">
+               routerLinkActive="sidebar__item--active"
+               (click)="sidebarOpen.set(false)">
               <mat-icon>{{ item.icon }}</mat-icon>
               {{ item.label }}
             </a>
@@ -55,7 +66,8 @@ interface NavItem {
           @for (item of adminNav; track item.route) {
             <a class="sidebar__item"
                [routerLink]="item.route"
-               routerLinkActive="sidebar__item--active">
+               routerLinkActive="sidebar__item--active"
+               (click)="sidebarOpen.set(false)">
               <mat-icon>{{ item.icon }}</mat-icon>
               {{ item.label }}
             </a>
@@ -88,6 +100,9 @@ interface NavItem {
       <div class="layout__main">
         <!-- Header -->
         <header class="layout__header">
+          <button class="btn-toggle-sidebar" (click)="toggleSidebar()">
+            <mat-icon>menu</mat-icon>
+          </button>
           <div style="flex:1">
             <div style="font-size:13px;color:var(--text-muted)">NexCare Hospital Management System</div>
           </div>
@@ -113,6 +128,11 @@ interface NavItem {
 export class ShellComponent {
   auth = inject(AuthService);
   today = new Date();
+  sidebarOpen = signal(false);
+
+  toggleSidebar() {
+    this.sidebarOpen.set(!this.sidebarOpen());
+  }
 
   mainNav: NavItem[] = [
     { icon: 'dashboard', label: 'Dashboard', route: '/dashboard' },
