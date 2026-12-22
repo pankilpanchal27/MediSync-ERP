@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MediFlowService, Medicine } from '../../../../core/services/mediflow.service';
 import { MedicineFormDialogComponent } from '../medicine-form-dialog/medicine-form-dialog.component';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-medicine-catalog',
@@ -140,7 +141,7 @@ export class MedicineCatalogComponent implements OnInit {
     
     const token = localStorage.getItem('token') || localStorage.getItem('medisync_token');
     
-    let url = 'http://localhost:5226/api/pharmcare/medicines?';
+    let url = `${environment.apiUrl}/pharmcare/medicines?`;
     if (this.searchTerm) {
       url += `search=${encodeURIComponent(this.searchTerm)}&`;
     }
