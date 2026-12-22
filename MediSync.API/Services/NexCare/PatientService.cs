@@ -9,7 +9,7 @@ namespace MediSync.API.Services.NexCare;
 
 public interface IPatientService
 {
-    Task<PagedResult<PatientDto>> GetAllAsync(int page, int pageSize, string? search);
+    Task<PagedResult<PatientDto>> GetAllAsync(int page, int pageSize, string? search, Guid? doctorId = null);
     Task<PatientDto?> GetByIdAsync(Guid id);
     Task<PatientDto> CreateAsync(CreatePatientDto dto);
     Task<PatientDto> UpdateAsync(Guid id, UpdatePatientDto dto);
@@ -28,9 +28,12 @@ public class PatientService : IPatientService
         _mapper = mapper;
     }
 
-    public async Task<PagedResult<PatientDto>> GetAllAsync(int page, int pageSize, string? search)
+    public async Task<PagedResult<PatientDto>> GetAllAsync(int page, int pageSize, string? search, Guid? doctorId = null)
     {
         var query = _db.Patients.AsQueryable();
+
+        if (doctorId.HasValue)
+            query = query.Where(p => p.Appointments.Any(a => a.DoctorId == doctorId.Value));
 
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(p =>

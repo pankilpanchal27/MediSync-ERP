@@ -55,6 +55,7 @@ public class UpdatePatientDto : CreatePatientDto { }
 public class DoctorDto
 {
     public Guid Id { get; set; }
+    public Guid? UserId { get; set; }
     public string DoctorCode { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;
@@ -111,6 +112,9 @@ public class DepartmentDto
     public string? Phone { get; set; }
     public bool IsActive { get; set; }
     public int DoctorCount { get; set; }
+    public int StaffCount { get; set; }
+    public bool IsLoginEnabled { get; set; }
+    public string? SystemRole { get; set; }
 }
 
 public class CreateDepartmentDto
@@ -119,6 +123,8 @@ public class CreateDepartmentDto
     public string? Description { get; set; }
     public string? Location { get; set; }
     public string? Phone { get; set; }
+    public bool IsLoginEnabled { get; set; }
+    public string? SystemRole { get; set; }
 }
 
 // ─── Appointment DTOs ──────────────────────────────────────
@@ -135,8 +141,11 @@ public class AppointmentDto
     public int DurationMinutes { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? Reason { get; set; }
+    public string Type { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public string? TokenNumber { get; set; }
+    public decimal ConsultationFee { get; set; }
+    public bool IsPaid { get; set; }
 }
 
 public class CreateAppointmentDto
@@ -146,7 +155,10 @@ public class CreateAppointmentDto
     public DateTime AppointmentDateTime { get; set; }
     public int DurationMinutes { get; set; } = 30;
     public string? Reason { get; set; }
+    public string Type { get; set; } = "General Consultation";
     public string? Notes { get; set; }
+    public decimal ConsultationFee { get; set; } = 500m;
+    public bool IsPaid { get; set; } = false;
 }
 
 // ─── EMR DTOs ─────────────────────────────────────────────
@@ -245,72 +257,7 @@ public class CreatePrescriptionItemDto
     public int Quantity { get; set; }
 }
 
-// ─── Billing DTOs ─────────────────────────────────────────
-public class BillDto
-{
-    public Guid Id { get; set; }
-    public string BillNumber { get; set; } = string.Empty;
-    public Guid PatientId { get; set; }
-    public string PatientName { get; set; } = string.Empty;
-    public DateTime BillDate { get; set; }
-    public decimal SubTotal { get; set; }
-    public decimal Discount { get; set; }
-    public decimal TaxAmount { get; set; }
-    public decimal TotalAmount { get; set; }
-    public decimal PaidAmount { get; set; }
-    public decimal BalanceAmount { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public string? Notes { get; set; }
-    public List<BillItemDto> Items { get; set; } = new();
-    public List<BillPaymentDto> Payments { get; set; } = new();
-}
-
-public class BillItemDto
-{
-    public Guid Id { get; set; }
-    public string Description { get; set; } = string.Empty;
-    public string? Category { get; set; }
-    public int Quantity { get; set; }
-    public decimal UnitPrice { get; set; }
-    public decimal Discount { get; set; }
-    public decimal Amount { get; set; }
-}
-
-public class BillPaymentDto
-{
-    public Guid Id { get; set; }
-    public decimal Amount { get; set; }
-    public string PaymentMethod { get; set; } = string.Empty;
-    public string? TransactionReference { get; set; }
-    public DateTime PaymentDate { get; set; }
-}
-
-public class CreateBillDto
-{
-    public Guid PatientId { get; set; }
-    public Guid? AppointmentId { get; set; }
-    public decimal Discount { get; set; } = 0;
-    public decimal TaxAmount { get; set; } = 0;
-    public string? Notes { get; set; }
-    public List<CreateBillItemDto> Items { get; set; } = new();
-}
-
-public class CreateBillItemDto
-{
-    public string Description { get; set; } = string.Empty;
-    public string? Category { get; set; }
-    public int Quantity { get; set; } = 1;
-    public decimal UnitPrice { get; set; }
-    public decimal Discount { get; set; } = 0;
-}
-
-public class AddPaymentDto
-{
-    public Guid BillId { get; set; }
-    public decimal Amount { get; set; }
-    public PaymentMethod PaymentMethod { get; set; }
-    public string? TransactionReference { get; set; }
-}
+// Billing DTOs removed per architectural change
 
 // ─── Lab DTOs ─────────────────────────────────────────────
 public class LabOrderDto
@@ -319,11 +266,13 @@ public class LabOrderDto
     public string OrderNumber { get; set; } = string.Empty;
     public Guid PatientId { get; set; }
     public string PatientName { get; set; } = string.Empty;
-    public Guid DoctorId { get; set; }
+    public Guid? DoctorId { get; set; }
     public string DoctorName { get; set; } = string.Empty;
     public DateTime OrderDate { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? Notes { get; set; }
+    public decimal TotalFee { get; set; }
+    public bool IsPaid { get; set; }
     public List<LabOrderTestDto> Tests { get; set; } = new();
     public LabReportDto? Report { get; set; }
 }
@@ -351,9 +300,11 @@ public class LabReportDto
 public class CreateLabOrderDto
 {
     public Guid PatientId { get; set; }
-    public Guid DoctorId { get; set; }
+    public Guid? DoctorId { get; set; }
     public Guid? EMRRecordId { get; set; }
     public string? Notes { get; set; }
+    public decimal TotalFee { get; set; }
+    public bool IsPaid { get; set; }
     public List<CreateLabTestDto> Tests { get; set; } = new();
 }
 
@@ -378,6 +329,7 @@ public class CreateLabReportDto
 public class StaffDto
 {
     public Guid Id { get; set; }
+    public Guid? UserId { get; set; }
     public string StaffCode { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;
@@ -388,8 +340,10 @@ public class StaffDto
     public string? Email { get; set; }
     public Guid DepartmentId { get; set; }
     public string? DepartmentName { get; set; }
+    public bool IsDepartmentLoginEnabled { get; set; }
     public DateTime JoiningDate { get; set; }
     public string Shift { get; set; } = string.Empty;
+    public decimal? Salary { get; set; }
     public bool IsActive { get; set; }
 }
 
@@ -405,6 +359,7 @@ public class CreateStaffDto
     public DateTime JoiningDate { get; set; }
     public StaffShift Shift { get; set; } = StaffShift.Morning;
     public decimal? Salary { get; set; }
+    public string? Role { get; set; } // e.g. Receptionist, LabTechnician
     public string? Password { get; set; }
 }
 
@@ -450,4 +405,77 @@ public class DepartmentLoadDto
 {
     public string Department { get; set; } = string.Empty;
     public int PatientCount { get; set; }
+}
+
+// ─── Radiology ──────────────────────────────────────────────
+public class RadiologyOrderDto
+{
+    public Guid Id { get; set; }
+    public string OrderNumber { get; set; } = string.Empty;
+    public Guid PatientId { get; set; }
+    public string PatientName { get; set; } = string.Empty;
+    public string PatientCode { get; set; } = string.Empty;
+    public Guid? DoctorId { get; set; }
+    public string? DoctorName { get; set; }
+    public DateTime OrderDate { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? Notes { get; set; }
+    public DateTime? ScanCompletedAt { get; set; }
+    public decimal TotalFee { get; set; }
+    public bool IsPaid { get; set; }
+    public List<RadiologyOrderScanDto> Scans { get; set; } = new();
+    public RadiologyReportDto? Report { get; set; }
+}
+
+public class RadiologyOrderScanDto
+{
+    public Guid Id { get; set; }
+    public string ScanName { get; set; } = string.Empty;
+    public string? ScanType { get; set; }
+    public decimal Price { get; set; }
+}
+
+public class RadiologyReportDto
+{
+    public Guid Id { get; set; }
+    public string? Result { get; set; }
+    public string? Interpretation { get; set; }
+    public string? ReportFilePath { get; set; }
+    public DateTime? ScannedAt { get; set; }
+    public string? ScannedBy { get; set; }
+    public bool IsAbnormal { get; set; }
+    public string? Remarks { get; set; }
+}
+
+public class CreateRadiologyOrderDto
+{
+    public Guid PatientId { get; set; }
+    public Guid? DoctorId { get; set; }
+    public string? Notes { get; set; }
+    public List<CreateRadiologyOrderScanDto> Scans { get; set; } = new();
+}
+
+public class CreateRadiologyOrderScanDto
+{
+    public string ScanName { get; set; } = string.Empty;
+    public string? ScanType { get; set; }
+    public decimal Price { get; set; }
+}
+
+public class UpdateRadiologyOrderStatusDto
+{
+    public string Status { get; set; } = string.Empty;
+}
+
+public class UpdateRadiologyOrderPaymentDto
+{
+    public bool IsPaid { get; set; }
+}
+
+public class CreateRadiologyReportDto
+{
+    public string? Result { get; set; }
+    public string? Interpretation { get; set; }
+    public bool IsAbnormal { get; set; }
+    public string? Remarks { get; set; }
 }

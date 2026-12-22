@@ -9,6 +9,8 @@ public class Department : BaseEntity
     public string? Location { get; set; }
     public string? Phone { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IsLoginEnabled { get; set; } = false;
+    public string? SystemRole { get; set; }
 
     // Navigation
     public ICollection<Doctor> Doctors { get; set; } = new List<Doctor>();

@@ -31,7 +31,6 @@ public class Patient : BaseEntity
     // Navigation
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     public ICollection<EMRRecord> EMRRecords { get; set; } = new List<EMRRecord>();
-    public ICollection<Bill> Bills { get; set; } = new List<Bill>();
     public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
     public ICollection<LabOrder> LabOrders { get; set; } = new List<LabOrder>();
 }

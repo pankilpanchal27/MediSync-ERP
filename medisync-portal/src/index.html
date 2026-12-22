@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MediSync ERP &mdash; Unified Healthcare Platform</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script>
+    window.onerror = function(msg, url, line, col, error) {
+      fetch('http://localhost:4205/log', { method: 'POST', body: JSON.stringify({type: 'error', msg, line, col, stack: error?.stack}) }).catch(()=>console.log('fetch failed'));
+    };
+    window.addEventListener("unhandledrejection", function(event) {
+      fetch('http://localhost:4205/log', { method: 'POST', body: JSON.stringify({type: 'unhandledrejection', msg: event.reason?.message, stack: event.reason?.stack}) }).catch(()=>console.log('fetch failed'));
+    });
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

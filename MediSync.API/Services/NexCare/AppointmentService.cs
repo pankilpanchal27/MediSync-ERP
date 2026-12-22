@@ -1,15 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 using MediSync.API.Data;
 using MediSync.API.DTOs.NexCare;
 using MediSync.API.Models.NexCare;
 using MediSync.API.Models.Common;
+using Microsoft.AspNetCore.SignalR;
+using MediSync.API.Hubs;
 
 namespace MediSync.API.Services.NexCare;
 
 public interface IAppointmentService
 {
-    Task<PagedResult<AppointmentDto>> GetAllAsync(int page, int pageSize, DateTime? date, Guid? doctorId, Guid? patientId, AppointmentStatus? status);
+    Task<PagedResult<AppointmentDto>> GetAllAsync(int page, int pageSize, DateTime? date, Guid? doctorId, Guid? patientId, AppointmentStatus? status, Guid? departmentId = null, Guid? excludeDepartmentId = null);
     Task<AppointmentDto?> GetByIdAsync(Guid id);
     Task<AppointmentDto> CreateAsync(CreateAppointmentDto dto);
     Task<AppointmentDto> UpdateStatusAsync(Guid id, AppointmentStatus status);
@@ -18,22 +22,54 @@ public interface IAppointmentService
     Task<List<AppointmentDto>> GetByDoctorAndDateAsync(Guid doctorId, DateTime date);
 }
 
+
 public class AppointmentService : IAppointmentService
 {
     private readonly MediSyncDbContext _db;
     private readonly IMapper _mapper;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IHubContext<DashboardHub> _hub;
 
-    public AppointmentService(MediSyncDbContext db, IMapper mapper) { _db = db; _mapper = mapper; }
+    public AppointmentService(MediSyncDbContext db, IMapper mapper, IHttpContextAccessor httpContextAccessor, IHubContext<DashboardHub> hub) 
+    { 
+        _db = db; 
+        _mapper = mapper; 
+        _httpContextAccessor = httpContextAccessor;
+        _hub = hub;
+    }
 
-    private IQueryable<Appointment> BaseQuery() =>
-        _db.Appointments
+    private IQueryable<Appointment> BaseQuery()
+    {
+        var query = _db.Appointments
             .Include(a => a.Patient)
-            .Include(a => a.Doctor).ThenInclude(d => d!.Department);
+            .Include(a => a.Doctor).ThenInclude(d => d!.Department)
+            .AsQueryable();
 
-    public async Task<PagedResult<AppointmentDto>> GetAllAsync(int page, int pageSize, DateTime? date, Guid? doctorId, Guid? patientId, AppointmentStatus? status)
+        var user = _httpContextAccessor.HttpContext?.User;
+        if (user != null && user.IsInRole("Doctor") && !user.IsInRole("Admin"))
+        {
+            var userIdString = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (Guid.TryParse(userIdString, out Guid userId))
+            {
+                var doctorId = _db.Doctors.Where(d => d.UserId == userId).Select(d => d.Id).FirstOrDefault();
+                if (doctorId != Guid.Empty)
+                {
+                    query = query.Where(a => a.DoctorId == doctorId);
+                }
+            }
+        }
+
+        return query;
+    }
+
+    public async Task<PagedResult<AppointmentDto>> GetAllAsync(int page, int pageSize, DateTime? date, Guid? doctorId, Guid? patientId, AppointmentStatus? status, Guid? departmentId = null, Guid? excludeDepartmentId = null)
     {
         var query = BaseQuery();
 
+        if (departmentId.HasValue)
+            query = query.Where(a => a.Doctor != null && a.Doctor.DepartmentId == departmentId.Value && a.Type != "General Consultation");
+        if (excludeDepartmentId.HasValue)
+            query = query.Where(a => a.Doctor != null && (a.Doctor.DepartmentId != excludeDepartmentId.Value || a.Type == "General Consultation"));
         if (date.HasValue)
             query = query.Where(a => a.AppointmentDateTime.Date == date.Value.Date);
         if (doctorId.HasValue)
@@ -42,6 +78,11 @@ public class AppointmentService : IAppointmentService
             query = query.Where(a => a.PatientId == patientId.Value);
         if (status.HasValue)
             query = query.Where(a => a.Status == status.Value);
+
+        query = query.Where(a => 
+            _db.Patients.Any(p => p.Id == a.PatientId) && 
+            _db.Doctors.Any(d => d.Id == a.DoctorId && _db.Departments.Any(dep => dep.Id == d.DepartmentId))
+        );
 
         var total = await query.CountAsync();
         var items = await query.OrderByDescending(a => a.AppointmentDateTime)
@@ -77,23 +118,31 @@ public class AppointmentService : IAppointmentService
 
         _db.Appointments.Add(appointment);
         await _db.SaveChangesAsync();
+        await _hub.Clients.All.SendAsync("DashboardUpdated");
 
         return _mapper.Map<AppointmentDto>(await BaseQuery().FirstAsync(a => a.Id == appointment.Id));
     }
 
     public async Task<AppointmentDto> UpdateStatusAsync(Guid id, AppointmentStatus status)
     {
-        var appt = await _db.Appointments.FindAsync(id) ?? throw new KeyNotFoundException($"Appointment {id} not found.");
+        var appt = await BaseQuery().FirstOrDefaultAsync(a => a.Id == id) ?? throw new KeyNotFoundException($"Appointment {id} not found.");
         appt.Status = status;
+        if (status == AppointmentStatus.Cancelled)
+        {
+            appt.ConsultationFee = 0;
+            appt.IsPaid = false;
+        }
         await _db.SaveChangesAsync();
+        await _hub.Clients.All.SendAsync("DashboardUpdated");
         return _mapper.Map<AppointmentDto>(await BaseQuery().FirstAsync(a => a.Id == id));
     }
 
     public async Task DeleteAsync(Guid id)
     {
-        var appt = await _db.Appointments.FindAsync(id) ?? throw new KeyNotFoundException($"Appointment {id} not found.");
+        var appt = await BaseQuery().FirstOrDefaultAsync(a => a.Id == id) ?? throw new KeyNotFoundException($"Appointment {id} not found.");
         appt.IsDeleted = true;
         await _db.SaveChangesAsync();
+        await _hub.Clients.All.SendAsync("DashboardUpdated");
     }
 
     public async Task<List<AppointmentDto>> GetTodayAsync()

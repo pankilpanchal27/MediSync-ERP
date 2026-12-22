@@ -10,16 +10,23 @@ using MediSync.API.Middleware;
 using MediSync.API.Models.Auth;
 using MediSync.API.Services.Auth;
 using MediSync.API.Services.NexCare;
+using MediSync.API.Services.PharmCare;
+using MediSync.API.Hubs;
 using QuestPDF.Infrastructure;
 
 // ─── QuestPDF License ─────────────────────────────────────
 QuestPDF.Settings.License = LicenseType.Community;
 
+// ─── PostgreSQL Timestamp Fix ─────────────────────────────
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ─── Database ─────────────────────────────────────────────
-builder.Services.AddDbContext<MediSyncDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<MediSyncDbContext>(options => {
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
 
 // ─── Identity ─────────────────────────────────────────────
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -80,6 +87,7 @@ builder.Services.AddCors(options =>
             "http://localhost:4200",
             "http://localhost:4201",
             "http://localhost:4202",
+            "http://localhost:4203",
             "https://localhost:4200")
             .AllowAnyMethod()
             .AllowAnyHeader()
@@ -88,6 +96,9 @@ builder.Services.AddCors(options =>
 
 // ─── AutoMapper ───────────────────────────────────────────
 builder.Services.AddAutoMapper(typeof(NexCareMappingProfile));
+
+// ─── Background Services ──────────────────────────────────
+builder.Services.AddHostedService<AppointmentStatusWorker>();
 
 // ─── Controllers ──────────────────────────────────────────
 builder.Services.AddControllers()
@@ -121,10 +132,22 @@ builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IEMRService, EMRService>();
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
-builder.Services.AddScoped<IBillingService, BillingService>();
+
 builder.Services.AddScoped<ILabService, LabService>();
+builder.Services.AddScoped<IRadiologyOrderService, RadiologyOrderService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+
+// PharmCare Services
+builder.Services.AddScoped<IMedicineService, MedicineService>();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<IStockService, StockService>();
+builder.Services.AddScoped<IPurchaseService, PurchaseService>();
+builder.Services.AddScoped<ISaleService, SaleService>();
+builder.Services.AddScoped<IPharmDashboardService, PharmDashboardService>();
+
+// MediFlow Services
+builder.Services.AddScoped<MediSync.API.Services.MediFlow.IReportService, MediSync.API.Services.MediFlow.ReportService>();
 
 var app = builder.Build();
 
@@ -147,6 +170,7 @@ app.UseCors("AllowAngular");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<DashboardHub>("/hubs/dashboard");
 
 // ─── Seed Roles & Admin ───────────────────────────────────
 await SeedAsync(app);
@@ -165,7 +189,7 @@ static async Task SeedAsync(WebApplication app)
     await db.Database.MigrateAsync();
 
     // Seed Roles
-    string[] roles = ["Admin", "Doctor", "Nurse", "Receptionist", "LabTechnician", "Pharmacist"];
+    string[] roles = ["Admin", "Doctor", "Nurse", "Receptionist", "LabTechnician", "Pharmacist", "Staff"];
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))

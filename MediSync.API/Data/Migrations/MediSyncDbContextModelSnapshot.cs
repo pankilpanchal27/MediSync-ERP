@@ -36,7 +36,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -82,7 +82,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("RefreshTokenExpiry")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
@@ -91,7 +91,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -116,10 +116,14 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("AppointmentDateTime")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<decimal>("ConsultationFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid");
@@ -131,6 +135,9 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPaid")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Notes")
@@ -148,8 +155,12 @@ namespace MediSync.API.Data.Migrations
                     b.Property<string>("TokenNumber")
                         .HasColumnType("text");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -160,160 +171,6 @@ namespace MediSync.API.Data.Migrations
                     b.ToTable("Appointments");
                 });
 
-            modelBuilder.Entity("MediSync.API.Models.NexCare.Bill", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("AppointmentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("BillDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("BillNumber")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("Discount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("GeneratedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("PaidAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("SubTotal")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("TaxAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AppointmentId");
-
-                    b.HasIndex("BillNumber")
-                        .IsUnique();
-
-                    b.HasIndex("PatientId");
-
-                    b.ToTable("Bills");
-                });
-
-            modelBuilder.Entity("MediSync.API.Models.NexCare.BillItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("BillId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Category")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("Discount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BillId");
-
-                    b.ToTable("BillItems");
-                });
-
-            modelBuilder.Entity("MediSync.API.Models.NexCare.BillPayment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("BillId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CollectedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("PaymentDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("PaymentMethod")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("TransactionReference")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BillId");
-
-                    b.ToTable("BillPayments");
-                });
-
             modelBuilder.Entity("MediSync.API.Models.NexCare.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -321,7 +178,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -330,6 +187,9 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLoginEnabled")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Location")
@@ -342,8 +202,11 @@ namespace MediSync.API.Data.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("text");
 
+                    b.Property<string>("SystemRole")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -360,7 +223,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("DepartmentId")
                         .HasColumnType("uuid");
@@ -407,7 +270,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -429,7 +292,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("integer");
@@ -453,7 +316,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("time without time zone");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -484,7 +347,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Diagnosis")
                         .HasColumnType("text");
@@ -493,7 +356,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("FollowUpDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("FollowUpInstructions")
                         .HasColumnType("text");
@@ -526,10 +389,10 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime>("VisitDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<decimal?>("WeightKg")
                         .HasColumnType("numeric");
@@ -553,9 +416,9 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
-                    b.Property<Guid>("DoctorId")
+                    b.Property<Guid?>("DoctorId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("EMRRecordId")
@@ -564,11 +427,14 @@ namespace MediSync.API.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Notes")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("OrderDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
@@ -578,13 +444,17 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("SampleCollectedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("TotalFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -610,7 +480,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -629,7 +499,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -645,7 +515,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Interpretation")
                         .HasColumnType("text");
@@ -669,13 +539,13 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("TestedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("TestedByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -707,10 +577,10 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Email")
                         .HasColumnType("text");
@@ -758,7 +628,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -775,10 +645,10 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DispensedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
@@ -799,10 +669,10 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("PrescriptionDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -823,7 +693,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Dosage")
                         .IsRequired()
@@ -857,13 +727,156 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
                     b.HasIndex("PrescriptionId");
 
                     b.ToTable("PrescriptionItems");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("DoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("EMRRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ScanCompletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("EMRRecordId");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("RadiologyOrders");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyOrderScan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("RadiologyOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScanName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ScanType")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RadiologyOrderId");
+
+                    b.ToTable("RadiologyOrderScans");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Interpretation")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsAbnormal")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("RadiologyOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReportFilePath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ScannedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("ScannedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RadiologyOrderId")
+                        .IsUnique();
+
+                    b.ToTable("RadiologyReports");
                 });
 
             modelBuilder.Entity("MediSync.API.Models.NexCare.Staff", b =>
@@ -873,7 +886,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("DepartmentId")
                         .HasColumnType("uuid");
@@ -896,7 +909,7 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("JoiningDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -922,9 +935,9 @@ namespace MediSync.API.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -932,6 +945,1627 @@ namespace MediSync.API.Data.Migrations
                     b.HasIndex("DepartmentId");
 
                     b.ToTable("Staff");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.Medicine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GenericName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<string>("HsnCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Medicines");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Category = "Analgesic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Paracetamol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Paracetamol 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            Category = "Analgesic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Paracetamol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Paracetamol 650mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                            Category = "Analgesic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Paracetamol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Paracetamol 250mg Syrup",
+                            Unit = "Bottle",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                            Category = "Analgesic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Paracetamol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Paracetamol IV 1000mg",
+                            Unit = "Vial",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amoxicillin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Amoxicillin 250mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amoxicillin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Amoxicillin 500mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000007"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amoxicillin, Clavulanate",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Amoxicillin + Clavulanate 625mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000008"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amoxicillin, Clavulanate",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Amoxicillin + Clavulanate 1.2g IV",
+                            Unit = "Vial",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000009"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Phenoxymethylpenicillin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Penicillin V 250mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000010"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ibuprofen",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Ibuprofen 200mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000011"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ibuprofen",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Ibuprofen 400mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000012"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Diclofenac",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Novartis",
+                            Name = "Diclofenac 50mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000013"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Diclofenac",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Novartis",
+                            Name = "Diclofenac Gel 1%",
+                            Unit = "Tube",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000014"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Naproxen",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bayer",
+                            Name = "Naproxen 250mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000015"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Naproxen",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bayer",
+                            Name = "Naproxen 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000016"),
+                            Category = "NSAID",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Celecoxib",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Celecoxib 200mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000017"),
+                            Category = "PPI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Omeprazole",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Dr. Reddy's",
+                            Name = "Omeprazole 20mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000018"),
+                            Category = "PPI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Omeprazole",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Dr. Reddy's",
+                            Name = "Omeprazole 40mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000019"),
+                            Category = "PPI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Pantoprazole",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Aristo",
+                            Name = "Pantoprazole 40mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000020"),
+                            Category = "PPI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Pantoprazole",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Aristo",
+                            Name = "Pantoprazole 40mg IV",
+                            Unit = "Vial",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000021"),
+                            Category = "PPI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Esomeprazole",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "AstraZeneca",
+                            Name = "Esomeprazole 40mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000022"),
+                            Category = "H2 Blocker",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ranitidine",
+                            GstRate = 12m,
+                            HsnCode = "30049039",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Ranitidine 150mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000023"),
+                            Category = "Antiemetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ondansetron",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Ondansetron 4mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000024"),
+                            Category = "Antiemetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ondansetron",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Ondansetron 2mg/ml Injection",
+                            Unit = "Ampoule",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000025"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Metformin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Metformin 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000026"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Metformin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Metformin 1000mg SR",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000027"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Glimepiride",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sanofi",
+                            Name = "Glimepiride 1mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000028"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Glimepiride",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sanofi",
+                            Name = "Glimepiride 2mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000029"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Insulin Glargine",
+                            GstRate = 5m,
+                            HsnCode = "30043110",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Novo Nordisk",
+                            Name = "Insulin Glargine 100IU/ml",
+                            Unit = "Pen",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000030"),
+                            Category = "Anti-diabetic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Insulin Human",
+                            GstRate = 5m,
+                            HsnCode = "30043110",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Novo Nordisk",
+                            Name = "Insulin Human Rapid 40IU/ml",
+                            Unit = "Vial",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000031"),
+                            Category = "Anti-hypertensive",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amlodipine",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Mankind",
+                            Name = "Amlodipine 5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000032"),
+                            Category = "Anti-hypertensive",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amlodipine",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Mankind",
+                            Name = "Amlodipine 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000033"),
+                            Category = "Anti-hypertensive",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Losartan",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Losartan 50mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000034"),
+                            Category = "Anti-hypertensive",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Telmisartan",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Glenmark",
+                            Name = "Telmisartan 40mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000035"),
+                            Category = "Beta Blocker",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Metoprolol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "AstraZeneca",
+                            Name = "Metoprolol 25mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000036"),
+                            Category = "Beta Blocker",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Metoprolol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "AstraZeneca",
+                            Name = "Metoprolol 50mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000037"),
+                            Category = "Statin",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Atorvastatin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Torrent",
+                            Name = "Atorvastatin 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000038"),
+                            Category = "Statin",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Atorvastatin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Torrent",
+                            Name = "Atorvastatin 20mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000039"),
+                            Category = "Statin",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Rosuvastatin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Rosuvastatin 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000040"),
+                            Category = "Antiplatelet",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Aspirin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bayer",
+                            Name = "Aspirin 75mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000041"),
+                            Category = "Antiplatelet",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Clopidogrel",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sanofi",
+                            Name = "Clopidogrel 75mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000042"),
+                            Category = "Anticoagulant",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Warfarin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bristol-Myers",
+                            Name = "Warfarin 5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000043"),
+                            Category = "Antihistamine",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Cetirizine",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Cetirizine 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000044"),
+                            Category = "Antihistamine",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Levocetirizine",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Levocetirizine 5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000045"),
+                            Category = "Leukotriene Inhibitor",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Montelukast",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Cipla",
+                            Name = "Montelukast 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000046"),
+                            Category = "Bronchodilator",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Salbutamol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Salbutamol Inhaler 100mcg",
+                            Unit = "Inhaler",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000047"),
+                            Category = "Corticosteroid",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Budesonide, Formoterol",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "AstraZeneca",
+                            Name = "Budesonide + Formoterol Inhaler",
+                            Unit = "Inhaler",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000048"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Azithromycin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Azithromycin 250mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000049"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Azithromycin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Azithromycin 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000050"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ciprofloxacin",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bayer",
+                            Name = "Ciprofloxacin 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000051"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ceftriaxone",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Aristo",
+                            Name = "Ceftriaxone 1g Injection",
+                            Unit = "Vial",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000052"),
+                            Category = "Antibiotic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Doxycycline",
+                            GstRate = 12m,
+                            HsnCode = "30041010",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Doxycycline 100mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000053"),
+                            Category = "Antiviral",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Acyclovir",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Acyclovir 400mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000054"),
+                            Category = "Antiviral",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Oseltamivir",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Roche",
+                            Name = "Oseltamivir 75mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000055"),
+                            Category = "SSRI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Sertraline",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Sertraline 50mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000056"),
+                            Category = "SSRI",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Escitalopram",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Lundbeck",
+                            Name = "Escitalopram 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000057"),
+                            Category = "TCA",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Amitriptyline",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Amitriptyline 25mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000058"),
+                            Category = "Benzodiazepine",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Alprazolam",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Alprazolam 0.25mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000059"),
+                            Category = "Benzodiazepine",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Alprazolam",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Alprazolam 0.5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000060"),
+                            Category = "Benzodiazepine",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Clonazepam",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Roche",
+                            Name = "Clonazepam 0.5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000061"),
+                            Category = "Anticonvulsant",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Levetiracetam",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "UCB",
+                            Name = "Levetiracetam 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000062"),
+                            Category = "Anticonvulsant",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Gabapentin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Gabapentin 300mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000063"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ascorbic Acid",
+                            GstRate = 18m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Vitamin C 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000064"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Cholecalciferol",
+                            GstRate = 18m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Sun Pharma",
+                            Name = "Vitamin D3 60000 IU",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000065"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Multivitamins",
+                            GstRate = 18m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "GSK",
+                            Name = "Multivitamin & Mineral",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000066"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Calcium Carbonate",
+                            GstRate = 18m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Novartis",
+                            Name = "Calcium Sandoz 500mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000067"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Folic Acid",
+                            GstRate = 18m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Folic Acid 5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000068"),
+                            Category = "Supplement",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Iron",
+                            GstRate = 12m,
+                            HsnCode = "29362700",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Vifor",
+                            Name = "Iron Sucrose Injection",
+                            Unit = "Ampoule",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000069"),
+                            Category = "Corticosteroid",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Prednisolone",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Prednisolone 5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000070"),
+                            Category = "Corticosteroid",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Prednisolone",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Prednisolone 10mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000071"),
+                            Category = "Corticosteroid",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Dexamethasone",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Zydus",
+                            Name = "Dexamethasone 0.5mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000072"),
+                            Category = "Corticosteroid",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Dexamethasone",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Zydus",
+                            Name = "Dexamethasone 4mg/ml Injection",
+                            Unit = "Ampoule",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000073"),
+                            Category = "Thyroid Hormone",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Levothyroxine",
+                            GstRate = 12m,
+                            HsnCode = "30043919",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Levothyroxine 50mcg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000074"),
+                            Category = "Thyroid Hormone",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Levothyroxine",
+                            GstRate = 12m,
+                            HsnCode = "30043919",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Levothyroxine 100mcg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000075"),
+                            Category = "Antidiarrheal",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Loperamide",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "J&J",
+                            Name = "Loperamide 2mg",
+                            Unit = "Cap",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000076"),
+                            Category = "Laxative",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Lactulose",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Abbott",
+                            Name = "Lactulose 10g/15ml Solution",
+                            Unit = "Bottle",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000077"),
+                            Category = "Antifungal",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Fluconazole",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Pfizer",
+                            Name = "Fluconazole 150mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000078"),
+                            Category = "Antifungal",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Clotrimazole",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Bayer",
+                            Name = "Clotrimazole 1% Cream",
+                            Unit = "Tube",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000079"),
+                            Category = "Antiparasitic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Permethrin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Galderma",
+                            Name = "Permethrin 5% Lotion",
+                            Unit = "Bottle",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000080"),
+                            Category = "Antiparasitic",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            GenericName = "Ivermectin",
+                            GstRate = 12m,
+                            HsnCode = "30049099",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Manufacturer = "Merck",
+                            Name = "Ivermectin 12mg",
+                            Unit = "Tab",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.MedicineBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchNo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("CurrentQty")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("ExpiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("InitialQty")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("MfgDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("PurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("SellingPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("MedicineBatches");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.PurchaseOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateOnly?>("ExpectedDeliveryDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("OrderDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("PoNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PoNumber")
+                        .IsUnique();
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("PurchaseOrders");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.PurchaseOrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("OrderedQty")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PurchaseOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReceivedQty")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("PurchaseOrderId");
+
+                    b.ToTable("PurchaseOrderItems");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.SaleInvoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("DoctorName")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("GstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("InvoiceDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("PatientName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PatientPhone")
+                        .HasColumnType("text");
+
+                    b.Property<int>("PaymentMode")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PrescriptionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.ToTable("SaleInvoices");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.SaleInvoiceItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchNo")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MedicineName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Qty")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SaleInvoiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("SaleInvoiceId");
+
+                    b.ToTable("SaleInvoiceItems");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.StockAdjustment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdjustedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int>("QuantityChange")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId");
+
+                    b.ToTable("StockAdjustments");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.Supplier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactPerson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GstNo")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Suppliers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -1083,45 +2717,6 @@ namespace MediSync.API.Data.Migrations
                     b.Navigation("Patient");
                 });
 
-            modelBuilder.Entity("MediSync.API.Models.NexCare.Bill", b =>
-                {
-                    b.HasOne("MediSync.API.Models.NexCare.Appointment", "Appointment")
-                        .WithMany()
-                        .HasForeignKey("AppointmentId");
-
-                    b.HasOne("MediSync.API.Models.NexCare.Patient", "Patient")
-                        .WithMany("Bills")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Appointment");
-
-                    b.Navigation("Patient");
-                });
-
-            modelBuilder.Entity("MediSync.API.Models.NexCare.BillItem", b =>
-                {
-                    b.HasOne("MediSync.API.Models.NexCare.Bill", "Bill")
-                        .WithMany("Items")
-                        .HasForeignKey("BillId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Bill");
-                });
-
-            modelBuilder.Entity("MediSync.API.Models.NexCare.BillPayment", b =>
-                {
-                    b.HasOne("MediSync.API.Models.NexCare.Bill", "Bill")
-                        .WithMany("Payments")
-                        .HasForeignKey("BillId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Bill");
-                });
-
             modelBuilder.Entity("MediSync.API.Models.NexCare.Doctor", b =>
                 {
                     b.HasOne("MediSync.API.Models.NexCare.Department", "Department")
@@ -1174,9 +2769,7 @@ namespace MediSync.API.Data.Migrations
                 {
                     b.HasOne("MediSync.API.Models.NexCare.Doctor", "Doctor")
                         .WithMany()
-                        .HasForeignKey("DoctorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("DoctorId");
 
                     b.HasOne("MediSync.API.Models.NexCare.EMRRecord", "EMRRecord")
                         .WithMany("LabOrders")
@@ -1254,6 +2847,51 @@ namespace MediSync.API.Data.Migrations
                     b.Navigation("Prescription");
                 });
 
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyOrder", b =>
+                {
+                    b.HasOne("MediSync.API.Models.NexCare.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId");
+
+                    b.HasOne("MediSync.API.Models.NexCare.EMRRecord", "EMRRecord")
+                        .WithMany()
+                        .HasForeignKey("EMRRecordId");
+
+                    b.HasOne("MediSync.API.Models.NexCare.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("EMRRecord");
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyOrderScan", b =>
+                {
+                    b.HasOne("MediSync.API.Models.NexCare.RadiologyOrder", "RadiologyOrder")
+                        .WithMany("Scans")
+                        .HasForeignKey("RadiologyOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RadiologyOrder");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyReport", b =>
+                {
+                    b.HasOne("MediSync.API.Models.NexCare.RadiologyOrder", "RadiologyOrder")
+                        .WithOne("Report")
+                        .HasForeignKey("MediSync.API.Models.NexCare.RadiologyReport", "RadiologyOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RadiologyOrder");
+                });
+
             modelBuilder.Entity("MediSync.API.Models.NexCare.Staff", b =>
                 {
                     b.HasOne("MediSync.API.Models.NexCare.Department", "Department")
@@ -1263,6 +2901,91 @@ namespace MediSync.API.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.MedicineBatch", b =>
+                {
+                    b.HasOne("MediSync.API.Models.PharmCare.Medicine", "Medicine")
+                        .WithMany("Batches")
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MediSync.API.Models.PharmCare.Supplier", "Supplier")
+                        .WithMany("Batches")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.PurchaseOrder", b =>
+                {
+                    b.HasOne("MediSync.API.Models.PharmCare.Supplier", "Supplier")
+                        .WithMany("PurchaseOrders")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.PurchaseOrderItem", b =>
+                {
+                    b.HasOne("MediSync.API.Models.PharmCare.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediSync.API.Models.PharmCare.PurchaseOrder", "PurchaseOrder")
+                        .WithMany("Items")
+                        .HasForeignKey("PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("PurchaseOrder");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.SaleInvoiceItem", b =>
+                {
+                    b.HasOne("MediSync.API.Models.PharmCare.MedicineBatch", "Batch")
+                        .WithMany("SaleItems")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MediSync.API.Models.PharmCare.Medicine", "Medicine")
+                        .WithMany("SaleItems")
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MediSync.API.Models.PharmCare.SaleInvoice", "SaleInvoice")
+                        .WithMany("Items")
+                        .HasForeignKey("SaleInvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("SaleInvoice");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.StockAdjustment", b =>
+                {
+                    b.HasOne("MediSync.API.Models.PharmCare.MedicineBatch", "Batch")
+                        .WithMany("Adjustments")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Batch");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1321,13 +3044,6 @@ namespace MediSync.API.Data.Migrations
                     b.Navigation("EMRRecord");
                 });
 
-            modelBuilder.Entity("MediSync.API.Models.NexCare.Bill", b =>
-                {
-                    b.Navigation("Items");
-
-                    b.Navigation("Payments");
-                });
-
             modelBuilder.Entity("MediSync.API.Models.NexCare.Department", b =>
                 {
                     b.Navigation("Doctors");
@@ -1362,8 +3078,6 @@ namespace MediSync.API.Data.Migrations
                 {
                     b.Navigation("Appointments");
 
-                    b.Navigation("Bills");
-
                     b.Navigation("EMRRecords");
 
                     b.Navigation("LabOrders");
@@ -1374,6 +3088,44 @@ namespace MediSync.API.Data.Migrations
             modelBuilder.Entity("MediSync.API.Models.NexCare.Prescription", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.NexCare.RadiologyOrder", b =>
+                {
+                    b.Navigation("Report");
+
+                    b.Navigation("Scans");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.Medicine", b =>
+                {
+                    b.Navigation("Batches");
+
+                    b.Navigation("SaleItems");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.MedicineBatch", b =>
+                {
+                    b.Navigation("Adjustments");
+
+                    b.Navigation("SaleItems");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.PurchaseOrder", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.SaleInvoice", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("MediSync.API.Models.PharmCare.Supplier", b =>
+                {
+                    b.Navigation("Batches");
+
+                    b.Navigation("PurchaseOrders");
                 });
 #pragma warning restore 612, 618
         }

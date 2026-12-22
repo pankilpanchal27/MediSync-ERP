@@ -4,127 +4,17 @@ using MediSync.API.Data;
 using MediSync.API.DTOs.NexCare;
 using MediSync.API.Models.NexCare;
 using MediSync.API.Models.Common;
+using MediSync.API.Models.Auth;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace MediSync.API.Services.NexCare;
 
-// ─── Billing Service ───────────────────────────────────────
-public interface IBillingService
-{
-    Task<PagedResult<BillDto>> GetAllAsync(int page, int pageSize, Guid? patientId, BillStatus? status);
-    Task<BillDto?> GetByIdAsync(Guid id);
-    Task<BillDto> CreateAsync(CreateBillDto dto, Guid generatedByUserId);
-    Task<BillDto> AddPaymentAsync(AddPaymentDto dto, Guid collectedByUserId);
-    Task<BillDto> CancelAsync(Guid id);
-    Task<decimal> GetTodayRevenueAsync();
-    Task<decimal> GetMonthlyRevenueAsync(int year, int month);
-}
-
-public class BillingService : IBillingService
-{
-    private readonly MediSyncDbContext _db;
-    private readonly IMapper _mapper;
-
-    public BillingService(MediSyncDbContext db, IMapper mapper) { _db = db; _mapper = mapper; }
-
-    private IQueryable<Bill> BaseQuery() =>
-        _db.Bills.Include(b => b.Patient).Include(b => b.Items).Include(b => b.Payments);
-
-    public async Task<PagedResult<BillDto>> GetAllAsync(int page, int pageSize, Guid? patientId, BillStatus? status)
-    {
-        var query = BaseQuery();
-        if (patientId.HasValue) query = query.Where(b => b.PatientId == patientId.Value);
-        if (status.HasValue) query = query.Where(b => b.Status == status.Value);
-
-        var total = await query.CountAsync();
-        var items = await query.OrderByDescending(b => b.BillDate).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
-
-        return new PagedResult<BillDto> { Items = _mapper.Map<List<BillDto>>(items), TotalCount = total, Page = page, PageSize = pageSize };
-    }
-
-    public async Task<BillDto?> GetByIdAsync(Guid id)
-    {
-        var bill = await BaseQuery().FirstOrDefaultAsync(b => b.Id == id);
-        return bill == null ? null : _mapper.Map<BillDto>(bill);
-    }
-
-    public async Task<BillDto> CreateAsync(CreateBillDto dto, Guid generatedByUserId)
-    {
-        var bill = _mapper.Map<Bill>(dto);
-        bill.BillNumber = await GenerateBillNumberAsync();
-        bill.SubTotal = dto.Items.Sum(i => i.UnitPrice * i.Quantity - i.Discount);
-        bill.TotalAmount = bill.SubTotal - dto.Discount + dto.TaxAmount;
-        bill.GeneratedByUserId = generatedByUserId;
-        bill.Status = BillStatus.Pending;
-
-        _db.Bills.Add(bill);
-        await _db.SaveChangesAsync();
-        return _mapper.Map<BillDto>(await BaseQuery().FirstAsync(b => b.Id == bill.Id));
-    }
-
-    public async Task<BillDto> AddPaymentAsync(AddPaymentDto dto, Guid collectedByUserId)
-    {
-        var bill = await BaseQuery().FirstOrDefaultAsync(b => b.Id == dto.BillId)
-            ?? throw new KeyNotFoundException($"Bill {dto.BillId} not found.");
-
-        if (bill.Status == BillStatus.Paid)
-            throw new InvalidOperationException("Bill is already fully paid.");
-
-        if (dto.Amount > (bill.TotalAmount - bill.PaidAmount))
-            throw new ArgumentException("Payment amount exceeds the balance amount.");
-
-        var payment = new BillPayment
-        {
-            BillId = bill.Id,
-            Amount = dto.Amount,
-            PaymentMethod = dto.PaymentMethod,
-            TransactionReference = dto.TransactionReference,
-            CollectedByUserId = collectedByUserId
-        };
-
-        bill.PaidAmount += dto.Amount;
-        bill.Status = bill.PaidAmount >= bill.TotalAmount
-            ? BillStatus.Paid
-            : BillStatus.PartiallyPaid;
-
-        _db.BillPayments.Add(payment);
-        await _db.SaveChangesAsync();
-        return _mapper.Map<BillDto>(await BaseQuery().FirstAsync(b => b.Id == bill.Id));
-    }
-
-    public async Task<BillDto> CancelAsync(Guid id)
-    {
-        var bill = await _db.Bills.FindAsync(id) ?? throw new KeyNotFoundException($"Bill {id} not found.");
-        bill.Status = BillStatus.Cancelled;
-        await _db.SaveChangesAsync();
-        return _mapper.Map<BillDto>(await BaseQuery().FirstAsync(b => b.Id == id));
-    }
-
-    public async Task<decimal> GetTodayRevenueAsync()
-    {
-        var today = DateTime.UtcNow.Date;
-        return await _db.BillPayments
-            .Where(p => p.PaymentDate.Date == today)
-            .SumAsync(p => p.Amount);
-    }
-
-    public async Task<decimal> GetMonthlyRevenueAsync(int year, int month)
-    {
-        return await _db.BillPayments
-            .Where(p => p.PaymentDate.Year == year && p.PaymentDate.Month == month)
-            .SumAsync(p => p.Amount);
-    }
-
-    private async Task<string> GenerateBillNumberAsync()
-    {
-        var count = await _db.Bills.IgnoreQueryFilters().CountAsync();
-        return $"BILL{DateTime.UtcNow.Year}{(count + 1):D6}";
-    }
-}
-
+// Billing removed per architectural change
 // ─── Lab Service ───────────────────────────────────────────
 public interface ILabService
 {
-    Task<PagedResult<LabOrderDto>> GetAllAsync(int page, int pageSize, Guid? patientId, LabOrderStatus? status);
+    Task<PagedResult<LabOrderDto>> GetAllAsync(int page, int pageSize, Guid? patientId, Guid? doctorId, LabOrderStatus? status);
     Task<LabOrderDto?> GetByIdAsync(Guid id);
     Task<LabOrderDto> CreateAsync(CreateLabOrderDto dto);
     Task<LabOrderDto> UpdateStatusAsync(Guid id, LabOrderStatus status);
@@ -135,17 +25,47 @@ public class LabService : ILabService
 {
     private readonly MediSyncDbContext _db;
     private readonly IMapper _mapper;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public LabService(MediSyncDbContext db, IMapper mapper) { _db = db; _mapper = mapper; }
+    public LabService(MediSyncDbContext db, IMapper mapper, IHttpContextAccessor httpContextAccessor) 
+    { 
+        _db = db; 
+        _mapper = mapper; 
+        _httpContextAccessor = httpContextAccessor;
+    }
 
-    private IQueryable<LabOrder> BaseQuery() =>
-        _db.LabOrders.Include(l => l.Patient).Include(l => l.Doctor).Include(l => l.Tests).Include(l => l.Report);
+    private IQueryable<LabOrder> BaseQuery()
+    {
+        var query = _db.LabOrders.Include(l => l.Patient).Include(l => l.Doctor).Include(l => l.Tests).Include(l => l.Report).AsQueryable();
+        
+        var user = _httpContextAccessor.HttpContext?.User;
+        if (user != null && user.IsInRole("Doctor") && !user.IsInRole("Admin"))
+        {
+            var userIdString = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (Guid.TryParse(userIdString, out Guid userId))
+            {
+                var doctorId = _db.Doctors.Where(d => d.UserId == userId).Select(d => d.Id).FirstOrDefault();
+                if (doctorId != Guid.Empty)
+                {
+                    query = query.Where(l => l.DoctorId == doctorId);
+                }
+            }
+        }
 
-    public async Task<PagedResult<LabOrderDto>> GetAllAsync(int page, int pageSize, Guid? patientId, LabOrderStatus? status)
+        return query;
+    }
+
+    public async Task<PagedResult<LabOrderDto>> GetAllAsync(int page, int pageSize, Guid? patientId, Guid? doctorId, LabOrderStatus? status)
     {
         var query = BaseQuery();
         if (patientId.HasValue) query = query.Where(l => l.PatientId == patientId.Value);
+        if (doctorId.HasValue) query = query.Where(l => l.DoctorId == doctorId.Value);
         if (status.HasValue) query = query.Where(l => l.Status == status.Value);
+
+        query = query.Where(l => 
+            _db.Patients.Any(p => p.Id == l.PatientId) && 
+            (l.DoctorId == null || _db.Doctors.Any(d => d.Id == l.DoctorId && _db.Departments.Any(dep => dep.Id == d.DepartmentId)))
+        );
 
         var total = await query.CountAsync();
         var items = await query.OrderByDescending(l => l.OrderDate).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
@@ -215,6 +135,7 @@ public interface IStaffService
     Task<StaffDto?> GetByIdAsync(Guid id);
     Task<StaffDto> CreateAsync(CreateStaffDto dto);
     Task<StaffDto> UpdateAsync(Guid id, CreateStaffDto dto);
+    Task<StaffDto> UpdateStatusAsync(Guid id, bool isActive);
     Task DeleteAsync(Guid id);
 }
 
@@ -222,8 +143,13 @@ public class StaffService : IStaffService
 {
     private readonly MediSyncDbContext _db;
     private readonly IMapper _mapper;
+    private readonly Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager;
 
-    public StaffService(MediSyncDbContext db, IMapper mapper) { _db = db; _mapper = mapper; }
+    public StaffService(MediSyncDbContext db, IMapper mapper, Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> userManager) { 
+        _db = db; 
+        _mapper = mapper; 
+        _userManager = userManager;
+    }
 
     private IQueryable<Staff> BaseQuery() => _db.Staff.Include(s => s.Department);
 
@@ -234,6 +160,8 @@ public class StaffService : IStaffService
             query = query.Where(s => s.FirstName.Contains(search) || s.LastName.Contains(search) || s.Designation.Contains(search));
         if (departmentId.HasValue)
             query = query.Where(s => s.DepartmentId == departmentId.Value);
+
+        query = query.Where(s => _db.Departments.Any(dep => dep.Id == s.DepartmentId));
 
         var total = await query.CountAsync();
         var items = await query.OrderBy(s => s.FirstName).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
@@ -251,6 +179,30 @@ public class StaffService : IStaffService
     {
         var staff = _mapper.Map<Staff>(dto);
         staff.StaffCode = await GenerateStaffCodeAsync();
+        
+        var department = await _db.Departments.FindAsync(dto.DepartmentId);
+        if (department != null && department.IsLoginEnabled && !string.IsNullOrWhiteSpace(department.SystemRole))
+        {
+            var randomSuffix = Guid.NewGuid().ToString().Substring(0, 4);
+            var userName = dto.Email ?? $"{dto.FirstName.ToLower()}.{dto.LastName.ToLower()}{randomSuffix}";
+            
+            var user = new ApplicationUser
+            {
+                UserName = userName,
+                Email = dto.Email ?? $"{userName}@medisync.local",
+                FullName = $"{dto.FirstName} {dto.LastName}",
+                IsActive = true
+            };
+
+            var password = string.IsNullOrWhiteSpace(dto.Password) ? "MediSync@123" : dto.Password;
+            var result = await _userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+                throw new ArgumentException($"Failed to create user: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+            
+            await _userManager.AddToRoleAsync(user, department.SystemRole);
+            staff.UserId = user.Id;
+        }
+
         _db.Staff.Add(staff);
         await _db.SaveChangesAsync();
         return _mapper.Map<StaffDto>(await BaseQuery().FirstAsync(s => s.Id == staff.Id));
@@ -260,6 +212,14 @@ public class StaffService : IStaffService
     {
         var staff = await _db.Staff.FindAsync(id) ?? throw new KeyNotFoundException($"Staff {id} not found.");
         _mapper.Map(dto, staff);
+        await _db.SaveChangesAsync();
+        return _mapper.Map<StaffDto>(await BaseQuery().FirstAsync(s => s.Id == id));
+    }
+
+    public async Task<StaffDto> UpdateStatusAsync(Guid id, bool isActive)
+    {
+        var staff = await _db.Staff.FindAsync(id) ?? throw new KeyNotFoundException($"Staff {id} not found.");
+        staff.IsActive = isActive;
         await _db.SaveChangesAsync();
         return _mapper.Map<StaffDto>(await BaseQuery().FirstAsync(s => s.Id == id));
     }

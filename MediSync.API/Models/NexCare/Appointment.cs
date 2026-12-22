@@ -9,7 +9,8 @@ public enum AppointmentStatus
     InProgress,
     Completed,
     Cancelled,
-    NoShow
+    NoShow,
+    RescheduleRequested
 }
 
 public class Appointment : BaseEntity
@@ -20,8 +21,11 @@ public class Appointment : BaseEntity
     public int DurationMinutes { get; set; } = 30;
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Scheduled;
     public string? Reason { get; set; }
+    public string Type { get; set; } = "General Consultation";
     public string? Notes { get; set; }
     public string? TokenNumber { get; set; }
+    public decimal ConsultationFee { get; set; } = 500m;
+    public bool IsPaid { get; set; } = false;
     public Guid? CreatedByUserId { get; set; }
 
     // Navigation

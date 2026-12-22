@@ -20,7 +20,8 @@ public class NexCareMappingProfile : Profile
 
         // Department
         CreateMap<Department, DepartmentDto>()
-            .ForMember(d => d.DoctorCount, o => o.MapFrom(s => s.Doctors.Count(d => !d.IsDeleted)));
+            .ForMember(d => d.DoctorCount, o => o.MapFrom(s => s.Doctors.Count(d => !d.IsDeleted && d.DoctorCode != "DR-ADMIN")))
+            .ForMember(d => d.StaffCount, o => o.MapFrom(s => s.Staff.Count(st => !st.IsDeleted)));
         CreateMap<CreateDepartmentDto, Department>();
 
         // Doctor
@@ -53,17 +54,7 @@ public class NexCareMappingProfile : Profile
         CreateMap<CreatePrescriptionDto, Prescription>();
         CreateMap<CreatePrescriptionItemDto, PrescriptionItem>();
 
-        // Bill
-        CreateMap<Bill, BillDto>()
-            .ForMember(d => d.PatientName, o => o.MapFrom(s => s.Patient != null ? $"{s.Patient.FirstName} {s.Patient.LastName}" : ""))
-            .ForMember(d => d.BalanceAmount, o => o.MapFrom(s => s.TotalAmount - s.PaidAmount))
-            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
-        CreateMap<BillItem, BillItemDto>()
-            .ForMember(d => d.Amount, o => o.MapFrom(s => (s.UnitPrice * s.Quantity) - s.Discount));
-        CreateMap<BillPayment, BillPaymentDto>()
-            .ForMember(d => d.PaymentMethod, o => o.MapFrom(s => s.PaymentMethod.ToString()));
-        CreateMap<CreateBillDto, Bill>();
-        CreateMap<CreateBillItemDto, BillItem>();
+        // Billing removed per architectural change
 
         // Lab
         CreateMap<LabOrder, LabOrderDto>()
@@ -75,10 +66,23 @@ public class NexCareMappingProfile : Profile
         CreateMap<CreateLabOrderDto, LabOrder>();
         CreateMap<CreateLabTestDto, LabOrderTest>();
 
+        // Radiology
+        CreateMap<RadiologyOrder, RadiologyOrderDto>()
+            .ForMember(d => d.PatientName, o => o.MapFrom(s => s.Patient != null ? $"{s.Patient.FirstName} {s.Patient.LastName}" : ""))
+            .ForMember(d => d.PatientCode, o => o.MapFrom(s => s.Patient != null ? s.Patient.PatientCode : ""))
+            .ForMember(d => d.DoctorName, o => o.MapFrom(s => s.Doctor != null ? $"Dr. {s.Doctor.FirstName} {s.Doctor.LastName}" : ""))
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
+        CreateMap<RadiologyOrderScan, RadiologyOrderScanDto>();
+        CreateMap<RadiologyReport, RadiologyReportDto>();
+        CreateMap<CreateRadiologyOrderDto, RadiologyOrder>();
+        CreateMap<CreateRadiologyOrderScanDto, RadiologyOrderScan>();
+        CreateMap<CreateRadiologyReportDto, RadiologyReport>();
+
         // Staff
         CreateMap<Staff, StaffDto>()
             .ForMember(d => d.FullName, o => o.MapFrom(s => $"{s.FirstName} {s.LastName}"))
             .ForMember(d => d.DepartmentName, o => o.MapFrom(s => s.Department != null ? s.Department.Name : null))
+            .ForMember(d => d.IsDepartmentLoginEnabled, o => o.MapFrom(s => s.Department != null ? s.Department.IsLoginEnabled : false))
             .ForMember(d => d.Shift, o => o.MapFrom(s => s.Shift.ToString()));
         CreateMap<CreateStaffDto, Staff>();
     }

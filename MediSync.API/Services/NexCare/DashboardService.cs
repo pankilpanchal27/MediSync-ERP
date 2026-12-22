@@ -13,12 +13,9 @@ public interface IDashboardService
 public class DashboardService : IDashboardService
 {
     private readonly MediSyncDbContext _db;
-    private readonly IBillingService _billing;
-
-    public DashboardService(MediSyncDbContext db, IBillingService billing)
+    public DashboardService(MediSyncDbContext db)
     {
         _db = db;
-        _billing = billing;
     }
 
     public async Task<NexCareDashboardDto> GetDashboardAsync()
@@ -27,14 +24,19 @@ public class DashboardService : IDashboardService
         var today = now.Date;
 
         // Core KPIs
-        var totalPatients = await _db.Patients.CountAsync();
-        var todayAppointments = await _db.Appointments.CountAsync(a => a.AppointmentDateTime.Date == today);
+        var totalPatients = await _db.Patients.CountAsync(p => !p.IsDeleted);
+        var todayAppointments = await _db.Appointments.CountAsync(a => a.AppointmentDateTime.Date == today && a.Status != AppointmentStatus.Cancelled);
         var pendingAppointments = await _db.Appointments.CountAsync(a => a.Status == AppointmentStatus.Scheduled || a.Status == AppointmentStatus.Confirmed);
-        var totalDoctors = await _db.Doctors.CountAsync(d => d.IsActive);
-        var totalStaff = await _db.Staff.CountAsync(s => s.IsActive);
-        var activeDepartments = await _db.Departments.CountAsync(d => d.IsActive);
-        var todayRevenue = await _billing.GetTodayRevenueAsync();
-        var monthlyRevenue = await _billing.GetMonthlyRevenueAsync(now.Year, now.Month);
+        
+        var totalDoctors = await _db.Doctors.CountAsync(d => d.IsActive && !d.IsDeleted && d.DoctorCode != "DR-ADMIN" && _db.Departments.Any(dep => dep.Id == d.DepartmentId));
+        var totalStaff = await _db.Staff.CountAsync(s => s.IsActive && !s.IsDeleted && _db.Departments.Any(dep => dep.Id == s.DepartmentId));
+        var activeDepartments = await _db.Departments.CountAsync(d => d.IsActive && !d.IsDeleted);
+        var todayRevenue = (await _db.Appointments.Where(a => a.AppointmentDateTime.Date == today && a.Status != AppointmentStatus.Cancelled).SumAsync(a => (decimal?)a.ConsultationFee) ?? 0)
+                         + (await _db.LabOrders.Where(l => l.CreatedAt.Date == today && l.IsPaid && l.Status != LabOrderStatus.Cancelled).SumAsync(l => (decimal?)l.TotalFee) ?? 0);
+        
+        var monthlyRevenue = (await _db.Appointments.Where(a => a.AppointmentDateTime.Year == now.Year && a.AppointmentDateTime.Month == now.Month && a.Status != AppointmentStatus.Cancelled).SumAsync(a => (decimal?)a.ConsultationFee) ?? 0)
+                           + (await _db.LabOrders.Where(l => l.CreatedAt.Year == now.Year && l.CreatedAt.Month == now.Month && l.IsPaid && l.Status != LabOrderStatus.Cancelled).SumAsync(l => (decimal?)l.TotalFee) ?? 0);
+        
         var pendingLabOrders = await _db.LabOrders.CountAsync(l => l.Status == LabOrderStatus.Ordered || l.Status == LabOrderStatus.InProgress);
         var todayNewPatients = await _db.Patients.CountAsync(p => p.CreatedAt.Date == today);
 
@@ -43,7 +45,8 @@ public class DashboardService : IDashboardService
         for (int i = 5; i >= 0; i--)
         {
             var targetDate = now.AddMonths(-i);
-            var revenue = await _billing.GetMonthlyRevenueAsync(targetDate.Year, targetDate.Month);
+            var revenue = (await _db.Appointments.Where(a => a.AppointmentDateTime.Year == targetDate.Year && a.AppointmentDateTime.Month == targetDate.Month && a.Status != AppointmentStatus.Cancelled).SumAsync(a => (decimal?)a.ConsultationFee) ?? 0)
+                        + (await _db.LabOrders.Where(l => l.CreatedAt.Year == targetDate.Year && l.CreatedAt.Month == targetDate.Month && l.IsPaid && l.Status != LabOrderStatus.Cancelled).SumAsync(l => (decimal?)l.TotalFee) ?? 0);
             monthlyRevenueChart.Add(new MonthlyRevenueDto
             {
                 Month = targetDate.ToString("MMM yyyy"),

@@ -22,8 +22,10 @@ public class AppointmentsController : ControllerBase
     public async Task<IActionResult> GetAll(
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20,
         [FromQuery] DateTime? date = null, [FromQuery] Guid? doctorId = null,
-        [FromQuery] Guid? patientId = null, [FromQuery] AppointmentStatus? status = null)
-        => Ok(ApiResponse<PagedResult<AppointmentDto>>.Ok(await _service.GetAllAsync(page, pageSize, date, doctorId, patientId, status)));
+        [FromQuery] Guid? patientId = null, [FromQuery] AppointmentStatus? status = null,
+        [FromQuery] Guid? departmentId = null, [FromQuery] Guid? excludeDepartmentId = null)
+        => Ok(ApiResponse<PagedResult<AppointmentDto>>.Ok(await _service.GetAllAsync(page, pageSize, date, doctorId, patientId, status, departmentId, excludeDepartmentId)));
+
 
     [HttpGet("today")]
     public async Task<IActionResult> Today()
@@ -104,6 +106,10 @@ public class PrescriptionsController : ControllerBase
     private readonly IPrescriptionService _service;
     public PrescriptionsController(IPrescriptionService service) => _service = service;
 
+    [HttpGet]
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] Guid? patientId = null, [FromQuery] Guid? doctorId = null)
+        => Ok(ApiResponse<PagedResult<PrescriptionDto>>.Ok(await _service.GetAllAsync(page, pageSize, patientId, doctorId)));
+
     [HttpGet("patient/{patientId:guid}")]
     public async Task<IActionResult> GetByPatient(Guid patientId)
         => Ok(ApiResponse<List<PrescriptionDto>>.Ok(await _service.GetByPatientAsync(patientId)));
@@ -132,49 +138,6 @@ public class PrescriptionsController : ControllerBase
     }
 }
 
-[ApiController]
-[Route("api/nexcare/[controller]")]
-[Authorize]
-[Produces("application/json")]
-public class BillingController : ControllerBase
-{
-    private readonly IBillingService _service;
-    public BillingController(IBillingService service) => _service = service;
-
-    [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] Guid? patientId = null, [FromQuery] BillStatus? status = null)
-        => Ok(ApiResponse<PagedResult<BillDto>>.Ok(await _service.GetAllAsync(page, pageSize, patientId, status)));
-
-    [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid id)
-    {
-        var bill = await _service.GetByIdAsync(id);
-        return bill == null ? NotFound(ApiResponse<object>.Fail("Bill not found.")) : Ok(ApiResponse<BillDto>.Ok(bill));
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Admin,Receptionist")]
-    public async Task<IActionResult> Create([FromBody] CreateBillDto dto)
-    {
-        var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-        var bill = await _service.CreateAsync(dto, userId);
-        return CreatedAtAction(nameof(GetById), new { id = bill.Id }, ApiResponse<BillDto>.Ok(bill, "Bill created."));
-    }
-
-    [HttpPost("payment")]
-    [Authorize(Roles = "Admin,Receptionist")]
-    public async Task<IActionResult> AddPayment([FromBody] AddPaymentDto dto)
-    {
-        var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-        var bill = await _service.AddPaymentAsync(dto, userId);
-        return Ok(ApiResponse<BillDto>.Ok(bill, "Payment recorded."));
-    }
-
-    [HttpPatch("{id:guid}/cancel")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Cancel(Guid id)
-        => Ok(ApiResponse<BillDto>.Ok(await _service.CancelAsync(id), "Bill cancelled."));
-}
 
 [ApiController]
 [Route("api/nexcare/[controller]")]
@@ -186,8 +149,8 @@ public class LabController : ControllerBase
     public LabController(ILabService service) => _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] Guid? patientId = null, [FromQuery] LabOrderStatus? status = null)
-        => Ok(ApiResponse<PagedResult<LabOrderDto>>.Ok(await _service.GetAllAsync(page, pageSize, patientId, status)));
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] Guid? patientId = null, [FromQuery] Guid? doctorId = null, [FromQuery] LabOrderStatus? status = null)
+        => Ok(ApiResponse<PagedResult<LabOrderDto>>.Ok(await _service.GetAllAsync(page, pageSize, patientId, doctorId, status)));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
@@ -248,6 +211,11 @@ public class StaffController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] CreateStaffDto dto)
         => Ok(ApiResponse<StaffDto>.Ok(await _service.UpdateAsync(id, dto), "Staff updated."));
 
+    [HttpPatch("{id:guid}/status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] bool isActive)
+        => Ok(ApiResponse<StaffDto>.Ok(await _service.UpdateStatusAsync(id, isActive), "Staff status updated."));
+
     [HttpDelete("{id:guid}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(Guid id)
@@ -269,4 +237,53 @@ public class NexCareDashboardController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get()
         => Ok(ApiResponse<NexCareDashboardDto>.Ok(await _service.GetDashboardAsync()));
+}
+
+[ApiController]
+[Route("api/nexcare/radiologyorders")]
+// [Authorize]
+public class RadiologyOrderController : ControllerBase
+{
+    private readonly IRadiologyOrderService _service;
+    public RadiologyOrderController(IRadiologyOrderService service) => _service = service;
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? status = null, [FromQuery] Guid? patientId = null, [FromQuery] string? search = null, [FromQuery] Guid? doctorId = null)
+        => Ok(ApiResponse<PagedResult<RadiologyOrderDto>>.Ok(await _service.GetAllAsync(page, pageSize, status, patientId, search, doctorId)));
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var order = await _service.GetByIdAsync(id);
+        return order == null ? NotFound(ApiResponse<object>.Fail("Radiology order not found")) : Ok(ApiResponse<RadiologyOrderDto>.Ok(order));
+    }
+
+    [HttpGet("by-patient/{patientId:guid}")]
+    public async Task<IActionResult> GetByPatient(Guid patientId)
+        => Ok(ApiResponse<List<RadiologyOrderDto>>.Ok(await _service.GetByPatientAsync(patientId)));
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateRadiologyOrderDto dto)
+    {
+        var order = await _service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, ApiResponse<RadiologyOrderDto>.Ok(order, "Radiology order created"));
+    }
+
+    [HttpPatch("{id:guid}/status")]
+    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateRadiologyOrderStatusDto dto)
+        => Ok(ApiResponse<RadiologyOrderDto>.Ok(await _service.UpdateStatusAsync(id, dto.Status), "Status updated"));
+
+    [HttpPatch("{id:guid}/payment")]
+    public async Task<IActionResult> UpdatePayment(Guid id, [FromBody] UpdateRadiologyOrderPaymentDto dto)
+        => Ok(ApiResponse<RadiologyOrderDto>.Ok(await _service.UpdatePaymentAsync(id, dto.IsPaid), "Payment status updated"));
+
+    [HttpPost("{id:guid}/report")]
+    public async Task<IActionResult> AddReport(Guid id, [FromBody] CreateRadiologyReportDto dto)
+    {
+        var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId)) return Unauthorized();
+
+        var report = await _service.AddReportAsync(id, dto, userId);
+        return Ok(ApiResponse<RadiologyReportDto>.Ok(report, "Radiology report added and order completed"));
+    }
 }

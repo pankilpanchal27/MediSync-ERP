@@ -4,6 +4,7 @@ using MediSync.API.DTOs.Auth;
 using MediSync.API.Models.Auth;
 using MediSync.API.Models.Common;
 using MediSync.API.Services.Auth;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediSync.API.Controllers.Auth;
 
@@ -17,19 +18,22 @@ public class AuthController : ControllerBase
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly IJwtService _jwtService;
     private readonly IConfiguration _config;
+    private readonly MediSync.API.Data.MediSyncDbContext _db;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         RoleManager<IdentityRole<Guid>> roleManager,
         IJwtService jwtService,
-        IConfiguration config)
+        IConfiguration config,
+        MediSync.API.Data.MediSyncDbContext db)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _roleManager = roleManager;
         _jwtService = jwtService;
         _config = config;
+        _db = db;
     }
 
     /// <summary>Login with email and password</summary>
@@ -153,5 +157,102 @@ public class AuthController : ControllerBase
         var roles = await _userManager.GetRolesAsync(user);
         var userDto = new UserDto { Id = user.Id, FullName = user.FullName, Email = user.Email!, Role = roles.FirstOrDefault() ?? "", ProfilePicture = user.ProfilePicture };
         return Ok(ApiResponse<UserDto>.Ok(userDto));
+    }
+    /// <summary>Change the logged-in user's own password</summary>
+    [HttpPost("change-password")]
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var user = await _userManager.FindByIdAsync(userId!);
+        if (user == null) return Unauthorized();
+
+        var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => e.Description).ToList();
+            return BadRequest(ApiResponse<object>.Fail("Password change failed.", errors));
+        }
+
+        return Ok(ApiResponse<object>.Ok(null!, "Password changed successfully."));
+    }
+
+    /// <summary>Reset a user's password (Admin only)</summary>
+    [HttpPost("reset-password")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+    {
+        var user = await _userManager.FindByIdAsync(dto.UserId.ToString());
+        if (user == null)
+        {
+            // Auto-heal missing identity user if the Staff/Doctor exists in the database
+            var staff = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(_db.Staff.Include(s => s.Department), s => s.UserId == dto.UserId);
+            var doctor = staff == null ? await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(_db.Doctors.Include(d => d.Department), d => d.UserId == dto.UserId) : null;
+            
+            if (staff != null || doctor != null)
+            {
+                var email = staff?.Email ?? doctor?.Email;
+                var firstName = staff?.FirstName ?? doctor?.FirstName;
+                var lastName = staff?.LastName ?? doctor?.LastName;
+                var role = staff?.Department?.SystemRole ?? doctor?.Department?.SystemRole ?? (doctor != null ? "Doctor" : "Staff");
+
+                if (!string.IsNullOrEmpty(email))
+                {
+                    var existingUser = await _userManager.FindByEmailAsync(email);
+                    if (existingUser != null)
+                    {
+                        // Fix the broken link
+                        if (staff != null) staff.UserId = existingUser.Id;
+                        if (doctor != null) doctor.UserId = existingUser.Id;
+                        await _db.SaveChangesAsync();
+                        
+                        user = existingUser;
+                    }
+                }
+
+                if (user == null)
+                {
+                    var userName = email ?? $"{firstName?.ToLower()}.{lastName?.ToLower()}{new Random().Next(1000, 9999)}";
+                    
+                    user = new ApplicationUser
+                    {
+                        Id = dto.UserId,
+                        UserName = userName,
+                        Email = email ?? $"{userName}@medisync.local",
+                        FullName = $"{firstName} {lastName}",
+                        IsActive = true
+                    };
+
+                    var createResult = await _userManager.CreateAsync(user, dto.NewPassword);
+                    if (!createResult.Succeeded)
+                    {
+                        return BadRequest(ApiResponse<object>.Fail("Failed to auto-create missing user.", createResult.Errors.Select(e => e.Description).ToList()));
+                    }
+
+                    if (!string.IsNullOrEmpty(role))
+                    {
+                        if (!await _roleManager.RoleExistsAsync(role))
+                            await _roleManager.CreateAsync(new IdentityRole<Guid>(role));
+                        await _userManager.AddToRoleAsync(user, role);
+                    }
+                    
+                    return Ok(ApiResponse<object>.Ok(null!, "User account auto-created and password set successfully."));
+                }
+            }
+
+            if (user == null)
+                return NotFound(ApiResponse<object>.Fail($"No user found with ID '{dto.UserId}'."));
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await _userManager.ResetPasswordAsync(user, token, dto.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => e.Description).ToList();
+            return BadRequest(ApiResponse<object>.Fail("Password reset failed.", errors));
+        }
+
+        return Ok(ApiResponse<object>.Ok(null!, "Password has been reset successfully."));
     }
 }

@@ -6,7 +6,7 @@ public enum StaffShift { Morning, Afternoon, Night, Rotating }
 
 public class Staff : BaseEntity
 {
-    public Guid UserId { get; set; }
+    public Guid? UserId { get; set; }
     public Guid DepartmentId { get; set; }
     public string StaffCode { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;

@@ -8,12 +8,14 @@ public class LabOrder : BaseEntity
 {
     public string OrderNumber { get; set; } = string.Empty;
     public Guid PatientId { get; set; }
-    public Guid DoctorId { get; set; }
+    public Guid? DoctorId { get; set; }
     public Guid? EMRRecordId { get; set; }
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
     public LabOrderStatus Status { get; set; } = LabOrderStatus.Ordered;
     public string? Notes { get; set; }
     public DateTime? SampleCollectedAt { get; set; }
+    public decimal TotalFee { get; set; } = 0m;
+    public bool IsPaid { get; set; } = false;
 
     // Navigation
     public Patient? Patient { get; set; }

@@ -17,8 +17,8 @@ public class PatientsController : ControllerBase
     public PatientsController(IPatientService service) => _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null)
-        => Ok(ApiResponse<PagedResult<PatientDto>>.Ok(await _service.GetAllAsync(page, pageSize, search)));
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null, [FromQuery] Guid? doctorId = null)
+        => Ok(ApiResponse<PagedResult<PatientDto>>.Ok(await _service.GetAllAsync(page, pageSize, search, doctorId)));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
@@ -77,6 +77,13 @@ public class DoctorsController : ControllerBase
     public async Task<IActionResult> GetByDepartment(Guid departmentId)
         => Ok(ApiResponse<List<DoctorDto>>.Ok(await _service.GetByDepartmentAsync(departmentId)));
 
+    [HttpGet("by-user/{userId:guid}")]
+    public async Task<IActionResult> GetByUserId(Guid userId)
+    {
+        var doc = await _service.GetByUserIdAsync(userId);
+        return doc == null ? NotFound(ApiResponse<object>.Fail("Doctor not found.")) : Ok(ApiResponse<DoctorDto>.Ok(doc));
+    }
+
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] CreateDoctorDto dto)
@@ -112,7 +119,7 @@ public class DepartmentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var depts = await _db.Departments.Include(d => d.Doctors).ToListAsync();
+        var depts = await _db.Departments.Include(d => d.Doctors).Include(d => d.Staff).OrderBy(d => d.Name).ToListAsync();
         return Ok(ApiResponse<List<DepartmentDto>>.Ok(_mapper.Map<List<DepartmentDto>>(depts)));
     }
 
